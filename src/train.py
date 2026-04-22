@@ -8,7 +8,10 @@ def vae_loss_fn(recon, x, mu, logvar, mask):
     # TODO: Compute KL divergence term: -0.5 * sum(1 + logvar - mu^2 - exp(logvar))
     # TODO: Return total loss = recon_loss + kl_loss
     #       (use weight = 1.0 for the KL term unless you explicitly experiment with different values)
-    pass
+    maskrecloss = ((recon-x) ** 2 * mask).sum()/mask.sum().clamp_min(1.0)
+    kl_divergence = -0.5 * torch.sum(1 + logvar - (mu*mu) - torch.exp(logvar))
+    total_loss = maskrecloss + kl_divergence
+    return total_loss
 
 def train_model(model, dataloader, epochs, lr, device, model_type="ae", noise_fn=None):
     """
@@ -29,19 +32,31 @@ def train_model(model, dataloader, epochs, lr, device, model_type="ae", noise_fn
         for batch_inputs, _ in dataloader:
             batch_inputs = batch_inputs.to(device)
             mask = return_out_mask(batch_inputs).to(device)
+            
+            
 
             # TODO: If model_type == "dae", apply noise_fn to batch_inputs (do not modify batch_inputs in-place):
             #       noisy_inputs = noise_fn(batch_inputs)
             #       use noisy_inputs as model input, but keep clean batch_inputs for loss
-
+            if model_type == "dae":
+                noisy_inputs = noise_fn(batch_inputs)
+                #autoencoder model returns x_hat, z
+                x_hat, z = model(noisy_inputs)
+                loss = ((x_hat-batch_inputs) ** 2 * mask).sum()/mask.sum().clamp_min(1.0)
             # TODO: Forward pass
             #       - AE/DAE: recon, z = model(batch_inputs or noisy_inputs)
             #       - VAE: recon, mu, logvar = model(batch_inputs)
-
             # TODO: Compute loss
             #       - AE/DAE: masked MSE = ((recon - batch_inputs)^2 * mask).sum() / mask.sum()
             #         (consider clamp_min(1.0) to avoid division by zero)
             #       - VAE: vae_loss_fn(recon, batch_inputs, mu, logvar, mask)
+            elif model_type == "ae":
+                x_hat, z = model(batch_inputs)
+                loss = ((x_hat-batch_inputs) ** 2 * mask).sum()/mask.sum().clamp_min(1.0)
+            else:
+                x_hat, mu, logvar = model(batch_inputs)
+                loss = vae_loss_fn(recon=x_hat, x=batch_inputs, mu=mu, logvar=logvar, mask=mask)
+
 
             optimizer.zero_grad()
             loss.backward()
