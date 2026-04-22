@@ -20,7 +20,7 @@ You are provided with a small single-cell RNA-seq dataset (`counts.npy` and `lab
 - **labels.txt**: Cell type labels (used for evaluation and visualization)
 
 
-Later in the homework, you will be asked to **select and explore your own single-cell dataset** from a public source (e.g., [GEO](https://www.ncbi.nlm.nih.gov/geo/), [CellxGene](https://cellxgene.cziscience.com/), or [Open Problems](https://openproblems.bio)).
+Later in the homework, you will be asked to **select and explore your own single-cell dataset** from a public source (e.g., [GEO](https://ncbi.nlm.nih.gov/geo/), [CellxGene](https://cellxgene.cziscience.com/), or [Open Problems](https://openproblems.bio)).
 
 ---
 
