@@ -30,7 +30,7 @@ def train_model(model, dataloader, epochs, lr, device, model_type="ae", noise_fn
         num_batches = 0
 
         for batch_inputs, _ in dataloader:
-            batch_inputs = batch_inputs.to(device)
+            batch_inputs = torch.log1p(batch_inputs).to(device)
             mask = return_out_mask(batch_inputs).to(device)
             
             
